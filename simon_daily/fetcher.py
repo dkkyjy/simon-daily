@@ -8,12 +8,32 @@ from simon_daily.translate import translate_post
 from simon_daily.scrapers.claude import fetch_from_listing_claude
 from simon_daily.scrapers.anthropic_research import fetch_from_listing_anthropic_research
 from simon_daily.scrapers.anthropic_engineering import fetch_from_listing_anthropic_engineering
-from simon_daily.scrapers.agricidaniel import fetch_from_listing_agricidaniel
 from simon_daily.scrapers.openai_research import (
     fetch_from_listing_openai_research,
     fetch_from_listing_openai_news,
 )
 from simon_daily.scrapers.simon_guides import fetch_from_listing_simon_guides
+
+_UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Safari/537.36"
+
+
+def _load_feed(url, retries=3):
+    """Fetch a feed with a browser UA + retries; feedparser's urllib UA is flaky."""
+    import time
+    import feedparser
+    import requests
+    for i in range(retries):
+        try:
+            resp = requests.get(url, timeout=25, headers={"User-Agent": _UA})
+            resp.raise_for_status()
+            feed = feedparser.parse(resp.content)
+            if feed.entries:
+                return feed
+        except Exception:  # noqa: BLE001
+            pass
+        if i < retries - 1:
+            time.sleep(3)
+    return feedparser.parse(url)
 
 
 def fetch(source_key, days=1, lang_code="zh-cn", model=None, no_translate=False):
@@ -29,10 +49,8 @@ def fetch(source_key, days=1, lang_code="zh-cn", model=None, no_translate=False)
             no_translate=no_translate,
         )
 
-    import feedparser
     print(f"Fetching {src['feed_url']} ...")
-    feed = feedparser.parse(src["feed_url"])
-    entries = feed.entries
+    entries = _load_feed(src["feed_url"]).entries
 
     cutoff = datetime.now(timezone.utc) - timedelta(days=days)
     seen = set()
@@ -101,8 +119,6 @@ def fetch_from_listing(source_key, year=None, lang_code="zh-cn", model=None, no_
         return fetch_from_listing_anthropic_engineering(
             lang_code=lang_code, model=model, no_translate=no_translate,
         )
-    if source_key == "agricidaniel":
-        return fetch_from_listing_agricidaniel(
     if source_key == "simon_guides":
         return fetch_from_listing_simon_guides(
             lang_code=lang_code, model=model, no_translate=no_translate,
