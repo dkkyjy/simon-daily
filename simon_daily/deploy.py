@@ -20,7 +20,9 @@ DEPLOY_SOURCES = {
     "openai-news": {"tag": "openai-news", "dir": SIMON_DAILY_DIR / "posts/openai-news"},
     "simon_guides": {"tag": "simon-guides", "dir": SIMON_DAILY_DIR / "posts/simon_guides"},
     "anthropic-engineering": {"tag": "anthropic-engineering", "dir": SIMON_DAILY_DIR / "posts/anthropic-engineering"},
-    "agricidaniel": {"tag": "agrici-daniel", "dir": SIMON_DAILY_DIR / "posts/agricidaniel"},
+    "google": {"tag": "google-ai", "dir": SIMON_DAILY_DIR / "posts/google"},
+    "google-technology": {"tag": "google-technology", "dir": SIMON_DAILY_DIR / "posts/google-technology"},
+    "deepmind": {"tag": "google-deepmind", "dir": SIMON_DAILY_DIR / "posts/deepmind"},
 }
 
 
