@@ -9,7 +9,11 @@ from simon_daily.scrapers.claude import fetch_from_listing_claude
 from simon_daily.scrapers.anthropic_research import fetch_from_listing_anthropic_research
 from simon_daily.scrapers.anthropic_engineering import fetch_from_listing_anthropic_engineering
 from simon_daily.scrapers.agricidaniel import fetch_from_listing_agricidaniel
-from simon_daily.scrapers.openai_research import fetch_from_listing_openai_research
+from simon_daily.scrapers.openai_research import (
+    fetch_from_listing_openai_research,
+    fetch_from_listing_openai_news,
+)
+from simon_daily.scrapers.simon_guides import fetch_from_listing_simon_guides
 
 
 def fetch(source_key, days=1, lang_code="zh-cn", model=None, no_translate=False):
@@ -89,12 +93,18 @@ def fetch_from_listing(source_key, year=None, lang_code="zh-cn", model=None, no_
         return fetch_from_listing_openai_research(
             lang_code=lang_code, model=model, no_translate=no_translate,
         )
+    if source_key == "openai-news":
+        return fetch_from_listing_openai_news(
+            lang_code=lang_code, model=model, no_translate=no_translate,
+        )
     if source_key == "anthropic-engineering":
         return fetch_from_listing_anthropic_engineering(
             lang_code=lang_code, model=model, no_translate=no_translate,
         )
     if source_key == "agricidaniel":
         return fetch_from_listing_agricidaniel(
+    if source_key == "simon_guides":
+        return fetch_from_listing_simon_guides(
             lang_code=lang_code, model=model, no_translate=no_translate,
         )
 
@@ -104,7 +114,6 @@ def fetch_from_listing(source_key, year=None, lang_code="zh-cn", model=None, no_
         print(f"  [ERROR] Source '{source_key}' has no listing URL configured")
         return 1
 
-    import textwrap
     import re
     import requests
     from bs4 import BeautifulSoup
@@ -206,16 +215,12 @@ def fetch_from_listing(source_key, year=None, lang_code="zh-cn", model=None, no_
         content = full_content
         content = re.sub(r'^#\s+.*?\n', '', content, count=1)
 
-        md = textwrap.dedent(f"""\
-            # {art['title']}
-
-            **Date:** {art['date'].strftime('%Y-%m-%d %H:%M UTC')}
-            **Link:** {art['url']}
-
-            ---
-
-            {content}
-        """).strip() + "\n"
+        md = (
+            f"# {art['title']}\n\n"
+            f"**Date:** {art['date'].strftime('%Y-%m-%d %H:%M UTC')}\n"
+            f"**Link:** {art['url']}\n"
+            f"\n---\n\n{content}\n"
+        )
 
         filepath = save_post(art["date_str"], md, art["title"], source_key)
         if filepath:

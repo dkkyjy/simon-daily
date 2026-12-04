@@ -70,6 +70,7 @@ def fetch_from_listing_claude(lang_code="zh-cn", model=None, no_translate=False,
     """Fetch all Claude blog articles by scraping the listing page."""
     BASE = "https://claude.com/blog"
     src = SOURCES["claude"]
+    BASE = src["listing_url"]
     print(f"Scraping Claude blog listing from {BASE} ...")
 
     article_links = set()

@@ -92,17 +92,17 @@ def fetch_from_listing_anthropic_engineering(lang_code="zh-cn", model=None, no_t
     for i, art in enumerate(articles):
         print(f"\n  [{i+1}/{len(articles)}] {art['title'][:60]}")
 
-        safe_title = slugify(art["title"])
-        slug = f"{safe_title}"
-        if slug in existing_slugs:
-            print(f"    [SKIP] Already saved")
-            continue
-
         pub_date = _extract_anthropic_engineering_date(art["url"])
         if not pub_date:
             print(f"    [SKIP] Could not extract date")
             continue
         date_str = pub_date.strftime("%Y-%m-%d")
+
+        safe_title = slugify(art["title"])
+        slug = f"{date_str}-{safe_title}"
+        if slug in existing_slugs:
+            print(f"    [SKIP] Already saved")
+            continue
 
         full_content = fetch_article_content(art["url"])
         if not full_content:

@@ -1,7 +1,6 @@
 """Format feed entries into post markdown."""
 import html
 import re
-import textwrap
 from datetime import datetime, timezone
 
 from simon_daily.sources import SOURCES, published_or_updated
@@ -51,17 +50,13 @@ def _format_atom_post(entry):
     tag_line = ", ".join(tags)
     date_display = published_or_updated(entry).strftime("%Y-%m-%d %H:%M UTC") if published_or_updated(entry) else ""
 
-    md = textwrap.dedent(f"""\
-        # {title}
-
-        **Date:** {date_display}
-        **Link:** {link}
-        {"**Tags:** " + tag_line if tag_line else ""}
-
-        ---
-
-        {content}
-    """).strip() + "\n"
+    md = (
+        f"# {title}\n\n"
+        f"**Date:** {date_display}\n"
+        f"**Link:** {link}\n"
+        + (f"**Tags:** {tag_line}\n" if tag_line else "")
+        + f"\n---\n\n{content}\n"
+    )
 
     date_str = (published_or_updated(entry).strftime("%Y-%m-%d") if published_or_updated(entry)
                 else datetime.now(timezone.utc).strftime("%Y-%m-%d"))
@@ -101,17 +96,13 @@ def _format_rss_post(source_key, entry):
 
     content = re.sub(r'^#\s+.*?\n', '', content, count=1)
 
-    md = textwrap.dedent(f"""\
-        # {title}
-
-        **Date:** {date_display}
-        **Link:** {link}
-        {"**Tags:** " + tag_line if tag_line else ""}
-
-        ---
-
-        {content}
-    """).strip() + "\n"
+    md = (
+        f"# {title}\n\n"
+        f"**Date:** {date_display}\n"
+        f"**Link:** {link}\n"
+        + (f"**Tags:** {tag_line}\n" if tag_line else "")
+        + f"\n---\n\n{content}\n"
+    )
 
     date_str = pub_date.strftime("%Y-%m-%d") if pub_date else datetime.now(timezone.utc).strftime("%Y-%m-%d")
     return date_str, md

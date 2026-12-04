@@ -31,8 +31,8 @@ SOURCES = {
         "feed_url": None,
         "dir": "claude",
         "feed_type": "listing",
-        "home_url": "https://claude.com/blog/",
-        "listing_url": "https://claude.com/blog/",
+        "home_url": "https://claude.com/resources/articles",
+        "listing_url": "https://claude.com/resources/articles",
     },
     "anthropic-research": {
         "name": "Anthropic Research",
@@ -51,6 +51,15 @@ SOURCES = {
         "feed_type": "listing",
         "home_url": "https://openai.com/zh-Hans-CN/research/",
         "listing_url": "https://openai.com/zh-Hans-CN/research/index/",
+    },
+    "openai-news": {
+        "name": "OpenAI News",
+        "author": "OpenAI",
+        "feed_url": None,
+        "dir": "openai-news",
+        "feed_type": "listing",
+        "home_url": "https://openai.com/zh-Hans-CN/news/",
+        "listing_url": "https://openai.com/zh-Hans-CN/news/",
     },
     "anthropic-engineering": {
         "name": "Anthropic Engineering",

@@ -105,21 +105,7 @@ def fetch_from_listing_anthropic_research(lang_code="zh-cn", model=None, no_tran
     for i, art in enumerate(articles):
         print(f"\n  [{i+1}/{len(articles)}] {art['title']}")
 
-        safe_title = slugify(art["title"])
-        slug = f"{safe_title}"
-        if slug in existing_slugs:
-            print(f"    [SKIP] Already saved")
-            continue
-
-        full_content = fetch_article_content(art["url"])
-        if not full_content:
-            print(f"    [SKIP] Failed to fetch content")
-            continue
-
-        content = _strip_anthropic_research_prefix(full_content)
-        content = re.sub(r'^#\s+.*?\n', '', content, count=1)
-
-        # Parse the date
+        # Parse the date first so dedup matches the on-disk date-title stem.
         date_str = ""
         pub_date = None
         dm = re.match(_ANTHROPIC_DATE_RE, art["date_str"])
@@ -132,6 +118,20 @@ def fetch_from_listing_anthropic_research(lang_code="zh-cn", model=None, no_tran
         if not date_str:
             print(f"    [SKIP] Could not parse date: {art['date_str']}")
             continue
+
+        safe_title = slugify(art["title"])
+        slug = f"{date_str}-{safe_title}"
+        if slug in existing_slugs:
+            print(f"    [SKIP] Already saved")
+            continue
+
+        full_content = fetch_article_content(art["url"])
+        if not full_content:
+            print(f"    [SKIP] Failed to fetch content")
+            continue
+
+        content = _strip_anthropic_research_prefix(full_content)
+        content = re.sub(r'^#\s+.*?\n', '', content, count=1)
 
         md = f"""# {art['title']}
 

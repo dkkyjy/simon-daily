@@ -1,6 +1,6 @@
 # Simon Willison Daily Reader
 
-多源博客抓取器，支持 [Simon Willison's Weblog](https://simonwillison.net/)、[Addy Osmani](https://addyosmani.com/blog/)、[Claude Blog](https://claude.com/blog/)、[Anthropic Research](https://www.anthropic.com/research)、[Anthropic Engineering](https://www.anthropic.com/engineering) 和 [Simon Willison's Guides](https://simonwillison.net/guides/)。
+多源博客抓取器，支持 Simon Willison's Weblog、Addy Osmani、Claude Blog、Anthropic Research、Anthropic Engineering、OpenAI Research、OpenAI News、Google AI、Google Technology、Google DeepMind 和 Simon Willison's Guides 共 11 个来源。
 
 抓取文章保存为本地 Markdown，并使用 [fabric-ai](https://github.com/danielmiessler/fabric) 的 `translate` / `summarize` pattern 翻译成中文或生成摘要。提供 FastAPI 后端和 React 前端。
 
@@ -37,15 +37,16 @@ python fetch.py fetch-all-anthropic                      # 批量抓取所有 An
 ### Web UI
 
 ```bash
-python server.py                    # FastAPI 后端 http://127.0.0.1:8080
-cd ui && npm run dev                # React 开发服务器 :5173（代理 /api 到 :8080）
+python server.py 8081               # FastAPI 后端 http://127.0.0.1:8081（端口可省略，默认 8081）
+cd ui && npm run dev                # React 开发服务器 :5173（代理 /api 到 :8081）
 cd ui && npm run build              # 生产构建 → ui/dist/
 ```
 
 ### 每日任务
 
 ```bash
-python daily_task.py                # 抓取所有来源 + 部署中文版到个人网站
+python daily_task.py                # 抓取所有来源并翻译（默认不写个人站）
+SIMON_SITE_DEPLOY=1 python daily_task.py   # 同时复制/推送中文版到个人网站
 python daily_task.py --days 3 --dry-run
 ```
 
@@ -69,6 +70,7 @@ translate_post(posts[0]["orig_file"])        # 翻译单篇文章
 | `claude` | Claude Blog | 列表抓取（分页） |
 | `anthropic-research` | Anthropic Research | 列表抓取（单页） |
 | `anthropic-engineering` | Anthropic Engineering | 列表抓取（单页） |
+| `openai-news` | OpenAI News | 列表抓取（Next.js RSC） |
 | `simon_guides` | Simon Willison Guides | 列表抓取（单页） |
 
 无 RSS 的源（`feed_url: None`）调用 `fetch()` 时会自动切换到列表抓取模式。所有文章以 Markdown 格式保存到 `posts/<source-dir>/`：
@@ -94,7 +96,9 @@ simon_daily/                          # 核心包
 └── scrapers/                         # 特定来源的 listing 抓取器
     ├── claude.py
     ├── anthropic_research.py
-    └── anthropic_engineering.py
+    ├── anthropic_engineering.py
+    ├── openai_research.py          # OpenAI Research + News 共用
+    └── simon_guides.py
 
 ui/                                   # React/TypeScript 前端（Vite）
 fetch.py                              # 入口：委托 cli.main()
@@ -108,10 +112,11 @@ server.py                             # FastAPI 应用
 |------|------|------|
 | GET | `/api/sources` | 可用来源列表 |
 | GET | `/api/posts[?source=&search=]` | 文章列表（支持搜索和筛选） |
-| GET | `/api/posts/{slug}?lang=` | 文章内容（原文/中文） |
+| GET | `/api/posts/{slug}?lang=&source=` | 文章内容（原文/中文） |
+| GET | `/api/posts/{slug}/bilingual?source=` | 原文与中文对照 |
 | POST | `/api/fetch/{source_key}?days=N` | 触发抓取（后台线程） |
-| POST | `/api/translate/{slug}` | 翻译一篇文章 |
-| GET/POST | `/api/posts/{slug}/summary` | 查看/生成摘要 |
+| POST | `/api/translate/{slug}?source=` | 翻译一篇文章 |
+| GET/POST | `/api/posts/{slug}/summary?source=` | 查看/生成摘要 |
 
 ## GitHub Actions
 

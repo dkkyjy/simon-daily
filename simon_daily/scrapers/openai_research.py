@@ -1,13 +1,15 @@
-"""OpenAI Research listing scraper (RSC payload based).
+"""OpenAI Research/News listing scraper (RSC payload based).
 
 OpenAI research index (https://openai.com/zh-Hans-CN/research/index/) and
-article pages are Next.js App Router pages: content lives in
+news index (https://openai.com/zh-Hans-CN/news/) share the same Next.js App
+Router layout: content lives in
 `<script>self.__next_f.push([1,"..."])</script>` RSC payloads, NOT in
 server-rendered HTML. The listing items and article body are extracted from
 those payloads with regexes on the JS-escaped JSON (`\\"` = escaped quote).
 """
 import re
 import sys
+import time
 from datetime import datetime, timezone
 
 import requests
@@ -75,7 +77,6 @@ def _get(url, retries=3):
         except Exception as e:  # noqa: BLE001
             last = f"{type(e).__name__}: {e}"
         if i < retries - 1:
-            import time
             time.sleep(4)
     print(f"  [ERROR] Failed to fetch {url}: {last}", file=sys.stderr)
     return None
@@ -134,11 +135,10 @@ def _extract_body(html, title):
     return "\n\n".join(body)
 
 
-def fetch_from_listing_openai_research(lang_code="zh-cn", model=None, no_translate=False, max_articles=None):
-    """Fetch OpenAI Research articles from the zh-Hans-CN index page."""
-    src = SOURCES["openai-research"]
+def _fetch_from_openai_listing(source_key, lang_code="zh-cn", model=None, no_translate=False, max_articles=None):
+    src = SOURCES[source_key]
     url = src["listing_url"]
-    print(f"Scraping OpenAI Research listing from {url} ...")
+    print(f"Scraping {src['name']} listing from {url} ...")
 
     html = _get(url)
     if not html:
@@ -148,7 +148,7 @@ def fetch_from_listing_openai_research(lang_code="zh-cn", model=None, no_transla
     if max_articles:
         articles = articles[:max_articles]
 
-    post_dir = get_post_dir("openai-research")
+    post_dir = get_post_dir(source_key)
     existing_slugs = set()
     for f in post_dir.glob("*.md"):
         if ".zh-cn" not in f.name and ".zh." not in f.name:
@@ -162,11 +162,12 @@ def fetch_from_listing_openai_research(lang_code="zh-cn", model=None, no_transla
         if not art["date_str"]:
             print("    [SKIP] No date found")
             continue
-        slug = slugify(art["title"])
+        slug = f"{art['date_str']}-{slugify(art['title'])}"
         if slug in existing_slugs:
             print("    [SKIP] Already saved")
             continue
 
+        time.sleep(1)  # Cloudflare rate-limits tight listing bursts
         body_html = _get(art["url"])
         if not body_html:
             print("    [SKIP] Failed to fetch article")
@@ -186,7 +187,7 @@ def fetch_from_listing_openai_research(lang_code="zh-cn", model=None, no_transla
 
 {body}
 """
-        filepath = save_post(art["date_str"], md, art["title"], "openai-research")
+        filepath = save_post(art["date_str"], md, art["title"], source_key)
         if filepath:
             saved.append(filepath)
 
@@ -199,3 +200,19 @@ def fetch_from_listing_openai_research(lang_code="zh-cn", model=None, no_transla
 
     print(f"\nDone: {len(saved)} saved, {len(translated)} translated")
     return 0
+
+
+def fetch_from_listing_openai_research(lang_code="zh-cn", model=None, no_translate=False, max_articles=None):
+    """Fetch OpenAI Research articles from the zh-Hans-CN research index."""
+    return _fetch_from_openai_listing(
+        "openai-research", lang_code=lang_code, model=model,
+        no_translate=no_translate, max_articles=max_articles,
+    )
+
+
+def fetch_from_listing_openai_news(lang_code="zh-cn", model=None, no_translate=False, max_articles=None):
+    """Fetch OpenAI news/blog posts from the zh-Hans-CN news index."""
+    return _fetch_from_openai_listing(
+        "openai-news", lang_code=lang_code, model=model,
+        no_translate=no_translate, max_articles=max_articles,
+    )

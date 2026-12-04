@@ -17,6 +17,7 @@ DEPLOY_SOURCES = {
     "claude": {"tag": "claude-blog", "dir": SIMON_DAILY_DIR / "posts/claude"},
     "anthropic-research": {"tag": "anthropic-research", "dir": SIMON_DAILY_DIR / "posts/anthropic-research"},
     "openai-research": {"tag": "openai-research", "dir": SIMON_DAILY_DIR / "posts/openai-research"},
+    "openai-news": {"tag": "openai-news", "dir": SIMON_DAILY_DIR / "posts/openai-news"},
     "simon_guides": {"tag": "simon-guides", "dir": SIMON_DAILY_DIR / "posts/simon_guides"},
     "anthropic-engineering": {"tag": "anthropic-engineering", "dir": SIMON_DAILY_DIR / "posts/anthropic-engineering"},
     "agricidaniel": {"tag": "agrici-daniel", "dir": SIMON_DAILY_DIR / "posts/agricidaniel"},
@@ -175,12 +176,12 @@ def auto_push_to_site(dry_run=False):
 def restart_astro(dry_run=False):
     """Restart the Astro dev server."""
     if dry_run:
-        print("\n  [DRY-RUN] Would restart Astro dev server on port 1234")
+        print("\n  [DRY-RUN] Would restart Astro dev server on port 4321")
         return 0
     print("\nRestarting Astro dev server...")
     try:
         result = subprocess.run(
-            ["lsof", "-ti", ":1234"],
+            ["lsof", "-ti", ":4321"],
             capture_output=True, text=True, timeout=10
         )
         if result.stdout.strip():
@@ -197,19 +198,19 @@ def restart_astro(dry_run=False):
     log_file = "/tmp/astro-dev.log"
     try:
         subprocess.Popen(
-            ["npx", "astro", "dev", "--port", "1234"],
+            ["npx", "astro", "dev", "--port", "4321"],
             cwd=str(ASTRO_DIR),
             stdout=open(log_file, "a"),
             stderr=subprocess.STDOUT,
             env={**os.environ, "BROWSER": "none"},
         )
-        print(f"  Astro dev server starting on port 1234 (log: {log_file})")
+        print(f"  Astro dev server starting on port 4321 (log: {log_file})")
         for i in range(15):
             time.sleep(1)
             try:
                 r = subprocess.run(
                     ["curl", "-s", "-o", "/dev/null", "-w", "%{http_code}",
-                     "http://localhost:1234/"],
+                     "http://localhost:4321/"],
                     capture_output=True, text=True, timeout=5
                 )
                 if r.stdout.strip() in ("200", "301", "302"):
@@ -238,7 +239,7 @@ def daily_main():
 
     setup_env()
 
-    sources_to_fetch = ["simon", "addy", "claude", "anthropic-research", "simon_guides", "anthropic-engineering", "openai-research"]
+    sources_to_fetch = ["simon", "addy", "claude", "anthropic-research", "simon_guides", "anthropic-engineering", "openai-research", "openai-news", "google", "google-technology", "deepmind"]
     for sk in sources_to_fetch:
         run_fetch(sk, args.days, dry_run=args.dry_run)
 

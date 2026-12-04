@@ -15,6 +15,8 @@ from simon_daily.scrapers.agricidaniel import (
     _parse_agricidaniel_listing,
     _extract_date_from_article,
 )
+from simon_daily.scrapers.simon_guides import fetch_from_listing_simon_guides
+from simon_daily.scrapers.openai_research import fetch_from_listing_openai_news
 
 __all__ = [
     "fetch_from_listing_claude",
@@ -28,4 +30,6 @@ __all__ = [
     "fetch_from_listing_agricidaniel",
     "_parse_agricidaniel_listing",
     "_extract_date_from_article",
+    "fetch_from_listing_simon_guides",
+    "fetch_from_listing_openai_news",
 ]

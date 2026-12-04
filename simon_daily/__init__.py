@@ -27,6 +27,8 @@ from simon_daily.scrapers import (
     fetch_from_listing_anthropic_engineering,
     _parse_anthropic_engineering_listing,
     _extract_anthropic_engineering_date,
+    fetch_from_listing_simon_guides,
+    fetch_from_listing_openai_news,
 )
 
 # Backward-compat alias for fetch_all_anthropic.py
@@ -53,6 +55,8 @@ __all__ = [
     "_strip_anthropic_research_prefix",
     "fetch_from_listing_anthropic_engineering", "_parse_anthropic_engineering_listing",
     "_extract_anthropic_engineering_date",
+    "fetch_from_listing_simon_guides",
+    "fetch_from_listing_openai_news",
     # Backward compat
     "_strip_anthropic_prefix",
 ]
