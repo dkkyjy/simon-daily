@@ -66,11 +66,23 @@ def _unescape(payload):
     return s
 
 
+_SESSION = requests.Session()
+_WARMED = False
+
+
 def _get(url, retries=3):
+    # Cloudflare 403s bare bursts; a homepage visit sets the cookies it wants.
+    global _WARMED
+    if not _WARMED:
+        _WARMED = True
+        try:
+            _SESSION.get("https://openai.com/", timeout=30, headers=_HEADERS)
+        except Exception:  # noqa: BLE001
+            pass
     last = None
     for i in range(retries):
         try:
-            resp = requests.get(url, timeout=30, headers=_HEADERS)
+            resp = _SESSION.get(url, timeout=30, headers=_HEADERS)
             if resp.status_code == 200:
                 return resp.text
             last = f"HTTP {resp.status_code}"
