@@ -68,9 +68,13 @@ translate_post(posts[0]["orig_file"])        # 翻译单篇文章
 | `simon` | Simon Willison | Atom Feed |
 | `addy` | Addy Osmani | RSS + 全文抓取 |
 | `claude` | Claude Blog | 列表抓取（分页） |
-| `anthropic-research` | Anthropic Research | 列表抓取（单页） |
-| `anthropic-engineering` | Anthropic Engineering | 列表抓取（单页） |
+| `anthropic-research` | Anthropic Research | JSON 列表 API（分页） |
+| `anthropic-engineering` | Anthropic Engineering | JSON 列表 API（分页） |
+| `openai-research` | OpenAI Research | 列表抓取（Next.js RSC） |
 | `openai-news` | OpenAI News | 列表抓取（Next.js RSC） |
+| `google` | Google AI | RSS + 全文抓取 |
+| `google-technology` | Google Technology | RSS + 全文抓取 |
+| `deepmind` | Google DeepMind | RSS + 全文抓取 |
 | `simon_guides` | Simon Willison Guides | 列表抓取（单页） |
 
 无 RSS 的源（`feed_url: None`）调用 `fetch()` 时会自动切换到列表抓取模式。所有文章以 Markdown 格式保存到 `posts/<source-dir>/`：

@@ -10,6 +10,9 @@ from simon_daily.content import fetch_article_content
 from simon_daily.io import save_post, get_post_dir
 from simon_daily.translate import translate_post
 from simon_daily.sources import SOURCES, slugify
+from simon_daily.scrapers.anthropic_common import (
+    fetch_anthropic_listing, clean_article_content, existing_article_slugs,
+)
 
 
 _ANTHROPIC_DATE_RE = re.compile(r'^([A-Z][a-z]{2})\s+(\d{1,2}),\s*(\d{4})$')
@@ -72,22 +75,9 @@ def _strip_anthropic_research_prefix(content):
 
 def fetch_from_listing_anthropic_research(lang_code="zh-cn", model=None, no_translate=False, max_articles=None):
     """Fetch all Anthropic Research articles."""
-    base_url = "https://www.anthropic.com"
-    url = f"{base_url}/research"
-    src = SOURCES["anthropic-research"]
+    url = "https://www.anthropic.com/research"
     print(f"Scraping Anthropic Research listing from {url} ...")
-
-    try:
-        resp = requests.get(url, timeout=20, headers={
-            "User-Agent": "Mozilla/5.0 (compatible; simon-daily/1.0)"
-        })
-        resp.raise_for_status()
-    except Exception as e:
-        print(f"  [ERROR] Failed to fetch listing: {e}", file=sys.stderr)
-        return 1
-
-    soup = BeautifulSoup(resp.text, "html.parser")
-    articles = _parse_anthropic_research_listing(soup, base_url)
+    articles = fetch_anthropic_listing("research")
     print(f"Found {len(articles)} articles")
 
     articles = articles[:max_articles] if max_articles else articles
@@ -97,6 +87,7 @@ def fetch_from_listing_anthropic_research(lang_code="zh-cn", model=None, no_tran
     for f in post_dir.glob("*.md"):
         if ".zh-cn" not in f.name and ".zh." not in f.name:
             existing_slugs.add(f.stem)
+    existing_links = existing_article_slugs(post_dir)
 
     new_count = 0
     saved = []
@@ -105,23 +96,17 @@ def fetch_from_listing_anthropic_research(lang_code="zh-cn", model=None, no_tran
     for i, art in enumerate(articles):
         print(f"\n  [{i+1}/{len(articles)}] {art['title']}")
 
-        # Parse the date first so dedup matches the on-disk date-title stem.
-        date_str = ""
-        pub_date = None
-        dm = re.match(_ANTHROPIC_DATE_RE, art["date_str"])
-        if dm:
-            month_name, day, year = dm.groups()
-            m_num = _MONTH_MAP.get(month_name, 1)
-            pub_date = datetime(int(year), m_num, int(day))
-            date_str = pub_date.strftime("%Y-%m-%d")
-
-        if not date_str:
-            print(f"    [SKIP] Could not parse date: {art['date_str']}")
+        # Listing dates are ISO; keep dedup on the on-disk date-title stem.
+        date_str = art["date_str"]
+        try:
+            pub_date = datetime.strptime(date_str, "%Y-%m-%d")
+        except ValueError:
+            print(f"    [SKIP] Could not parse date: {date_str!r}")
             continue
 
         safe_title = slugify(art["title"])
         slug = f"{date_str}-{safe_title}"
-        if slug in existing_slugs:
+        if slug in existing_slugs or art["url"].rstrip("/").rsplit("/", 1)[-1].lower() in existing_links:
             print(f"    [SKIP] Already saved")
             continue
 
@@ -130,8 +115,7 @@ def fetch_from_listing_anthropic_research(lang_code="zh-cn", model=None, no_tran
             print(f"    [SKIP] Failed to fetch content")
             continue
 
-        content = _strip_anthropic_research_prefix(full_content)
-        content = re.sub(r'^#\s+.*?\n', '', content, count=1)
+        content = clean_article_content(full_content)
 
         md = f"""# {art['title']}
 
