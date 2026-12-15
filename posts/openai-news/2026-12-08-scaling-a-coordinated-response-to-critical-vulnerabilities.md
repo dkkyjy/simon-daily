@@ -1,0 +1,88 @@
+# Scaling a coordinated response to critical vulnerabilities
+
+**Date:** 2026-12-08 00:00 UTC
+**Link:** https://openai.com/zh-Hans-CN/index/vulnerability-response-with-ai/
+
+---
+
+Learn how OpenAI uses Codex to coordinate vulnerability response, assess risks across software products, and test defenses before patches are available."
+
+AI is helping security researchers uncover vulnerabilities in software that has been in use for decades.
+
+As the pace of discovery accelerates, so does the pressure on the people responsible for protecting customers."
+
+We want Codex to be as useful to the engineer receiving a vulnerability report as it is to the researcher who filed it."
+
+Some of the most time-consuming work in cybersecurity begins when that report arrives.
+
+A single flaw in widely used software can affect many different products, and even small differences in how those products are built or configured can change who’s at risk and what it takes to protect them."
+
+We bring security researchers, software developers and security providers together to share findings and prepare fixes ahead of public disclosure.
+
+Together, we use Codex and our frontier models to trace vulnerabilities across products, determine where customers are exposed and test ways to protect them before a patch is ready."
+
+When Searchlight Cyber shared its discovery with us, we began working together to understand how far the vulnerability reached and what we could do to protect customers."
+
+The vulnerability, known as NemesIIS, involved a chain of logic flaws in software shared by Microsoft Exchange Server and SharePoint Server.
+
+Because the two products use that software differently, confirming that one was vulnerable told us relatively little about the risk to the other."
+
+This is where AI can take on some of the most labor-intensive work in a security investigation.
+
+Researchers often need to install and configure multiple versions of the same software, compare how they behave and verify which versions and configurations are affected."
+
+We used Codex to analyze the binaries for both products and independently verified our findings in controlled research environments on systems we owned."
+
+On the Exchange server we tested, an attacker could run code without signing in (unauthenticated remote code execution, or RCE).
+
+On the SharePoint server we tested, doing so required an account with permission to add or edit site content."
+
+For a security team responsible for both systems, that distinction can change which servers they prioritize and how they protect them."
+
+We jointly reported our findings to Microsoft with Searchlight Cyber and notified the U.
+
+S. Cybersecurity and Infrastructure Security Agency (CISA)."
+
+While Microsoft developed a patch, we also used Codex to design and test temporary protections in our lab.
+
+This work is especially important for organizations that may need time to test and deploy a security update across their systems."
+
+Exchange and SharePoint. Organizations should check where affected versions of .
+
+NET Framework are installed across their Windows environments, apply the applicable security updates, and review Microsoft’s guidance as quickly as possible."
+
+We expect discoveries like these to become increasingly common as AI gives researchers the ability to revisit decades of software and uncover flaws that might otherwise remain undiscovered for years."
+
+Attackers will increasingly have access to these capabilities, too.
+
+That gives defenders a narrowing window to get ahead."
+
+For vulnerabilities in widely used software, how quickly defenders can act often depends on how quickly many different organizations can work together."
+
+Calif used one of our models to discover a critical vulnerability in PHP, one of the most widely used programming languages on the web.
+
+PHP’s maintainers led the fixes. We helped coordinate the response with Wiz, Cloudflare and others, worked with maintainers to test fixes and released a tool to help organizations identify potentially vulnerable versions of PHP."
+
+We want more of the people responsible for securing the world’s software to have access to the same capabilities that are accelerating vulnerability discovery."
+
+Daybreak access for trusted security researchers, security companies, open source maintainers and organizations protecting essential services."
+
+With commercial software vendors and security providers, we’re working to assess the impact of vulnerabilities across products, coordinate disclosure and get fixes to customers faster."
+
+Because so much of the internet runs on shared software, a single discovery can help protect people and organizations around the world, including those without dedicated security teams of their own."
+
+For a small business running its own email server, the work of several research teams can arrive in the form of a single security update."
+
+As our models improve, one of the most important measures of progress will be how much we can shorten the time between discovering a vulnerability and getting a fix onto the systems people rely on."
+
+We’re grateful to Searchlight Cyber for sharing their discovery and working alongside us, and to Microsoft for moving quickly to protect customers."
+
+T114c,Generated cover; immutable draft revision 1. Original pair aws-reinvent-green-chartreuse-2026.
+
+Claim verified by description; simultaneous claims are not atomically excluded.
+
+Generated 1672 × 941 source resampled to 1920 × 1080; no crop, recoloring, overlay, or background retouch.
+
+Generated square resampled to 1080 × 1080; source retained."
+
+Project-specific generated-artwork extension; explicit user authorization.
